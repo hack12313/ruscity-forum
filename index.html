@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум RusCity Life RP | Игровой проект GTA 5</title>
+    <style>
+        :root {
+            --bg-main: #0a0b0d;
+            --bg-block: #13151a;
+            --bg-header: #161920;
+            --accent-red: #ff2a2a;
+            --accent-blue: #0066ff;
+            --text-main: #f0f2f5;
+            --text-muted: #8a9099;
+            --border-color: #242933;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); font-size: 14px; line-height: 1.5; }
+        a { color: var(--text-main); text-decoration: none; transition: color 0.2s; }
+        a:hover { color: var(--accent-red); }
+
+        header {
+            background-color: var(--bg-header);
+            border-bottom: 3px solid var(--accent-red);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-container {
+            max-width: 1200px; margin: 0 auto; display: flex;
+            justify-content: space-between; align-items: center; padding: 0 15px; height: 60px;
+        }
+        .logo { font-weight: 800; font-size: 22px; color: #fff; text-transform: uppercase; }
+        .logo span { color: var(--accent-red); }
+        .main-menu { display: flex; list-style: none; }
+        .main-menu li a { display: block; padding: 18px; font-weight: 600; }
+
+        .auth-buttons { display: flex; gap: 10px; align-items: center; }
+        .btn { padding: 8px 18px; border-radius: 4px; font-weight: 600; cursor: pointer; border: none; text-align: center; display: inline-block; font-size: 14px; transition: background 0.2s, color 0.2s; }
+        .btn-login { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-login:hover { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+        .btn-register { background: var(--accent-red); color: #fff; }
+        .btn-register:hover { background: #ff0000; color: #fff; }
+        
+        .user-profile { display: none; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; }
+        .user-avatar { width: 32px; height: 32px; background: var(--accent-red); color: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        .logout-btn { font-size: 11px; color: var(--text-muted); }
+
+        .wrapper { max-width: 1200px; margin: 30px auto; padding: 0 15px; display: flex; gap: 20px; }
+        main { flex: 1; }
+        .sidebar { width: 300px; }
+
+        .category-block { background-color: var(--bg-block); border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 25px; overflow: hidden; width: 100%; }
+        .category-header { background: linear-gradient(90deg, var(--accent-blue) 0%, #0c3366 100%); padding: 14px 15px; font-size: 16px; font-weight: 700; color: #fff; border-left: 4px solid var(--accent-red); }
+        
+        .forum-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .forum-table td { padding: 15px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .forum-table tr:last-child td { border-bottom: none; }
+        
+        .col-icon { width: 55px; text-align: center; font-size: 24px; padding-right: 0 !important; }
+        .col-info { width: auto; }
+        .col-stats { width: 130px; text-align: center; font-size: 12px; }
+        .col-last { width: 240px; font-size: 12px; border-left: 1px solid var(--border-color); }
+
+        .node-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+        .node-title a { color: var(--text-main); }
+        .node-title a:hover { color: var(--accent-red); }
+        .node-description { font-size: 12px; color: var(--text-muted); }
+00:18
+.stat-inline { display: inline-block; text-align: center; width: 50px; margin: 0 4px; }
+        .stat-count { font-weight: 600; color: #fff; display: block; }
+        .stat-label { color: var(--text-muted); font-size: 11px; }
+        
+        .last-post-title { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .last-post-user { color: var(--accent-red); font-weight: 600; }
+
+        .sidebar-panel { background-color: var(--bg-block); border-radius: 6px; border: 1px solid var(--border-color); padding: 15px; margin-bottom: 20px; }
+        .sidebar-title { font-size: 13px; font-weight: 800; text-transform: uppercase; border-bottom: 2px solid var(--accent-blue); padding-bottom: 8px; margin-bottom: 12px; }
+        .server-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        footer { background-color: var(--bg-header); padding: 25px 0; margin-top: 60px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; 
+            align-items: center; z-index: 1000; 
+            opacity: 0; visibility: hidden; transition: opacity 0.2s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .modal-window { background-color: var(--bg-block); border: 1px solid var(--border-color); border-top: 4px solid var(--accent-red); border-radius: 6px; width: 100%; max-width: 400px; padding: 30px; position: relative; }
+        .modal-window.blue-theme { border-top-color: var(--accent-blue); }
+        .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #fff; display: flex; justify-content: space-between; }
+        .modal-close { color: var(--text-muted); font-size: 26px; cursor: pointer; }
+        
+        .form-error { color: var(--accent-red); font-size: 12px; margin-bottom: 15px; display: none; font-weight: 600; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+        .form-input { width: 100%; padding: 12px 15px; background: #0a0b0d; border: 1px solid var(--border-color); border-radius: 4px; color: #fff; font-size: 14px; outline: none; }
+        .modal-btn { width: 100%; padding: 12px; border-radius: 4px; font-weight: 700; cursor: pointer; border: none; color: #fff; margin-top: 10px; }
+        .modal-btn-red { background: var(--accent-red); }
+        .modal-btn-blue { background: var(--accent-blue); }
+        .modal-footer-text { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 20px; }
+        .modal-footer-text span { color: var(--accent-blue); font-weight: 600; cursor: pointer; }
+        
+        .verification-section { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">RusCity<span> Life RP</span></div>
+            <ul class="main-menu">
+                <li><a href="index.html">Форум</a></li>
+                <li><a href="rules.html">Правила</a></li>
+            </ul>
+            
+            <div class="auth-block">
+                <div class="auth-buttons" id="guest-block">
+                    <button type="button" class="btn btn-login" onclick="openModal('modal-login')">Вход</button>
+                    <button type="button" class="btn btn-register" onclick="openModal('modal-register')">Регистрация</button>
+                </div>
+                
+                <div class="user-profile" id="user-block" onclick="logout()">
+                    <div class="user-avatar" id="avatar-letter">U</div>
+                    <div>
+                        <div class="user-name" id="profile-name">Никнейм</div>
+                        <div class="logout-btn">Выйти</div>
+                    </div>
+00:18
+</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrapper">
+        <main>
+            <div class="category-block">
+                <div class="category-header">Общий раздел проекта</div>
+                <table class="forum-table">
+                    <tr>
+                        <td class="col-icon">📜 </td>
+                        <td class="col-info">
+                            <div class="node-title"><a href="rules.html">Правила проекта</a></div>
+                            <div class="node-description">Внутренние правила серверов, регламенты зон и игрового процесса.</div>
+                        </td>
+                        <td class="col-stats">
+                            <div class="stat-inline"><span class="stat-count">6</span><span class="stat-label">Темы</span></div>
+                            <div class="stat-inline"><span class="stat-count">12</span><span class="stat-label">Сообщ.</span></div>
+                        </td>
+                        <td class="col-last">
+                            <a href="rules.html" class="last-post-title">Общие правила серверов</a>
+                            <div style="color:var(--text-muted); margin-top:2px;">Вчера • <a href="#" class="last-post-user">Fantar</a></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="category-block">
+                <div class="category-header">Игровой сервер №1</div>
+                <table class="forum-table">
+                    <tr>
+                        <td class="col-icon">🏢 </td>
+                        <td class="col-info">
+                            <div class="node-title"><a href="government.html">Государственные организации</a></div>
+                            <div class="node-description">Официальные темы фракций, ведомств и электронные заявления.</div>
+                        </td>
+                        <td class="col-stats">
+                            <div class="stat-inline"><span class="stat-count">14</span><span class="stat-label">Темы</span></div>
+                            <div class="stat-inline"><span class="stat-count">24.1к</span><span class="stat-label">Сообщ.</span></div>
+                        </td>
+                        <td class="col-last">
+                            <a href="government.html" class="last-post-title">Заявления в академию ФСБ</a>
+                            <div style="color:var(--text-muted); margin-top:2px;">3 мин. назад • <a href="#" class="last-post-user">D.Medvedev</a></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-icon">🥷 </td>
+                        <td class="col-info">
+                            <div class="node-title"><a href="crime.html">Криминальные организации</a></div>
+                            <div class="node-description">Раздел ОПГ, мафий, ЧОП и криминальных синдикатов.</div>
+                        </td>
+                        <td class="col-stats">
+                            <div class="stat-inline"><span class="stat-count">5.1к</span><span class="stat-label">Темы</span></div>
+                            <div class="stat-inline"><span class="stat-count">14.8к</span><span class="stat-label">Сообщ.</span></div>
+                        </td>
+                        <td class="col-last">
+                            <a href="#" class="last-post-title">Жалоба на лидера ЧОП</a>
+                            <div style="color:var(--text-muted); margin-top:2px;">15 мин. назад • <a href="#" class="last-post-user">Morozov</a></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <div class="sidebar-panel">
+                <div class="sidebar-title">Статистика форума</div>
+                <div class="server-row"><span class="text-muted">Темы:</span><strong>135,124</strong></div>
+00:18
+<div class="server-row"><span class="text-muted">Сообщения:</span><strong>423,015</strong></div>
+                <div class="server-row"><span class="text-muted">Пользователи:</span><strong>45,891</strong></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal-window blue-theme">
+            <div class="modal-title"><span>Авторизация</span><span class="modal-close" onclick="closeModal('modal-login')">&times;</span></div>
+            <div class="form-error" id="login-error">Неверный Email или пароль!</div>
+            
+            <form id="login-step1" onsubmit="loginStep1(event)">
+                <div class="form-group">
+                    <label>Электронная почта</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="example@mail.ru" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="modal-btn modal-btn-blue">Получить код</button>
+            </form>
+
+            <form id="login-step2" class="verification-section" onsubmit="loginStep2(event)">
+                <div style="color: #fff; margin-bottom: 15px; font-size: 13px; text-align: center;">
+                    📧  Мы отправили 4-значный код на вашу почту. Введите его ниже:
+                </div>
+                <div class="form-group">
+                    <label>Код подтверждения</label>
+                    <input type="text" id="login-code" class="form-input" placeholder="Например: 5829" maxlength="4" required>
+                </div>
+                <button type="submit" class="modal-btn modal-btn-blue">Подтвердить и войти</button>
+            </form>
+            
+            <div class="modal-footer-text">Ещё нет аккаунта? <span onclick="switchModal('modal-login', 'modal-register')">Зарегистрироваться</span></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-register">
+        <div class="modal-window">
+            <div class="modal-title"><span>Регистрация</span><span class="modal-close" onclick="closeModal('modal-register')">&times;</span></div>
+            <div class="form-error" id="register-error">Этот Email уже зарегистрирован!</div>
+            
+            <form onsubmit="registerSubmit(event)">
+                <div class="form-group">
+                    <label>Имя пользователя (Никнейм)</label>
+                    <input type="text" id="reg-name" class="form-input" placeholder="Ivan_Ivanov" required>
+                </div>
+                <div class="form-group">
+                    <label>Электронная почта</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="example@mail.ru" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="modal-btn modal-btn-red">Создать аккаунт</button>
+            </form>
+            <div class="modal-footer-text">Уже есть аккаунт? <span onclick="switchModal('modal-register', 'modal-login')">Войти</span></div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 RusCity Life RP. Все права защищены.</footer>
+
+    <script>
+        let generatedCode = null;
+        let pendingUser = null;
+
+        function openModal(id) {
+            resetForm();
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function switchModal(fromId, toId) {
+            closeModal(fromId);
+            setTimeout(() => { openModal(toId); }, 150);
+        }
+00:18
+function checkAuth() {
+            try {
+                const activeUser = localStorage.getItem('activeUser');
+                if (activeUser) {
+                    document.getElementById('profile-name').textContent = activeUser;
+                    document.getElementById('avatar-letter').textContent = activeUser.charAt(0);
+                    document.getElementById('guest-block').style.display = 'none';
+                    document.getElementById('user-block').style.display = 'flex';
+                } else {
+                    document.getElementById('guest-block').style.display = 'flex';
+                    document.getElementById('user-block').style.display = 'none';
+                }
+            } catch(e) {}
+        }
+
+        function resetForm() {
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('register-error').style.display = 'none';
+            document.getElementById('login-step1').style.display = 'block';
+            document.getElementById('login-step2').style.display = 'none';
+            generatedCode = null;
+            pendingUser = null;
+        }
+
+        function registerSubmit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('reg-name');
+            const emailInput = document.getElementById('reg-email');
+            const passwordInput = document.getElementById('reg-password');
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+
+            try {
+                let users = JSON.parse(localStorage.getItem('forumUsersBase')) || {};
+                if (users[email]) {
+                    document.getElementById('register-error').style.display = 'block';
+                    return;
+                }
+                users[email] = { name: name, password: password };
+                localStorage.setItem('forumUsersBase', JSON.stringify(users));
+                document.getElementById('register-error').style.display = 'none';
+                alert(`🎉  Успешно!\nАккаунт для игрока ${name} создан.\nТеперь авторизуйтесь.`);
+                switchModal('modal-register', 'modal-login');
+                document.getElementById('login-email').value = email;
+                nameInput.value = ''; emailInput.value = ''; passwordInput.value = '';
+            } catch(err) { alert("Ошибка локальной базы данных."); }
+        }
+
+        function loginStep1(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const errorBlock = document.getElementById('login-error');
+
+            try {
+                let users = JSON.parse(localStorage.getItem('forumUsersBase')) || {};
+                if (users[email] && users[email].password === password) {
+                    errorBlock.style.display = 'none';
+                    generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+                    pendingUser = users[email].name;
+                    alert(`📩  [RusCity Mailer] Код для входа (${users[email].name}):\n\n👉  ${generatedCode}  👈\n\nВведите его в появившемся поле.`);
+                    document.getElementById('login-step1').style.display = 'none';
+                    document.getElementById('login-step2').style.display = 'block';
+                } else {
+                    errorBlock.textContent = "Неверный Email или пароль!";
+                    errorBlock.style.display = 'block';
+                }
+            } catch(err) {}
+        }
+
+        function loginStep2(e) {
+            e.preventDefault();
+            const inputCode = document.getElementById('login-code').value.trim();
+            const errorBlock = document.getElementById('login-error');
+
+            if (inputCode === generatedCode && pendingUser) {
+00:18
+errorBlock.style.display = 'none';
+                localStorage.setItem('activeUser', pendingUser);
+                closeModal('modal-login');
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-code').value = '';
+                resetForm();
+                checkAuth();
+            } else {
+                errorBlock.textContent = "Неверный код подтверждения!";
+                errorBlock.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            if(confirm("Вы действительно хотите выйти из аккаунта?")) {
+                try { localStorage.removeItem('activeUser'); } catch(err) {}
+                checkAuth();
+            }
+        }
+        checkAuth();
+    </script>
+</body>
+</html>
